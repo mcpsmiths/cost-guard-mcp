@@ -2,9 +2,9 @@
 # python3.12-trixie-slim (uv 0.13.10, Python 3.12.16, Debian 13.8), digest re-resolved
 # 2026-11-26 (previous pin ee8a8854, built 2026-11-12 with uv 0.13.8, carried two fixable HIGH
 # zlib CVEs, CVE-2026-76844 and CVE-2026-85091, which the 2026-11-24 upstream rebuild fixes).
-# One fixable HIGH OS CVE is still in the image: libzstd1 CVE-2026-124851 (published
-# 2026-11-24, Debian fix 1.5.7+dfsg-1+deb13u1 not yet in the upstream image). It is
-# scoped-ignored with a reason and an expiry in .trivyignore.yaml.
+# 2027-01-01: the digest is unchanged, but Debian fixes published since it was built (libzstd1,
+# openssl, glibc, shadow) are now installed by the apt-get upgrade below. A newer upstream
+# build (2026-12-17) carried the same unfixed packages, so re-pinning alone did not clear them.
 # Earlier history: digest re-resolved 2026-11-14 (previous pin 17af15d1, built 2026-10-09,
 # carried apt CVE-2026-109518 and the two zlib CVEs; the 2026-11-12 rebuild picked up the apt fix).
 # Earlier history: digest re-resolved 2026-10-10 (previous pin 9a59bb72, resolved
@@ -18,6 +18,12 @@
 # with no scheduled rebuild cadence to rely on (their images only rebuild as a side effect
 # of a new uv release, not the OS package's own patch cycle).
 FROM ghcr.io/astral-sh/uv:python3.12-trixie-slim@sha256:a3fdff607889036fef414975e3701d14a2b6734ffec10cbdd5ce60d2b6c8853a
+
+# Debian security fixes usually land before the upstream image is rebuilt, so install them at
+# build time. Trade-off: OS package versions now depend on the build date, not only the digest.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 

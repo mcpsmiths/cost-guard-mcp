@@ -57,6 +57,12 @@ and [Semantic Versioning](https://semver.org/). Full detail for each release liv
 
 ### Security
 
+- Docker image: the build now installs Debian's security updates (`apt-get upgrade`), so fixable
+  OS CVEs no longer wait for an upstream image rebuild. It fixes the five HIGH CVEs (11 package
+  findings in `glibc`, `openssl`, `shadow` and `libzstd1`) that the `docker-build` scan reported,
+  and removes the last entry in `.trivyignore.yaml` (`libzstd1` CVE-2026-124851, expired
+  2026-12-10), superseding the ignore described above. The base image digest is unchanged, so OS package versions now depend
+  on the build date as well as the digest.
 - Dependency relock: `uv.lock` moves `certifi` 2026.7.22 -> 2026.10.23 (PYSEC-2026-4320),
   `filelock` 3.32.6 -> 4.2.4 (thirteen CVE-2026-1129xx advisories) and `oauthlib` 3.3.1 -> 4.0.0
   (PYSEC-2026-4114, PYSEC-2026-4113, CVE-2026-49272), together with the two connectors that gate
